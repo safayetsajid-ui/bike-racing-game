@@ -1,0 +1,117 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Advanced Bike Racing Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+    canvas {
+      background: #222;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const road = {
+  x: 100,
+  width: 200,
+  color: "#555"
+};
+
+let bike = {
+  x: 200,
+  y: 500,
+  width: 30,
+  height: 50,
+  speed: 5
+};
+
+let enemy = {
+  x: 200,
+  y: -60,
+  width: 30,
+  height: 50,
+  speed: 4
+};
+
+let score = 0;
+let gameOver = false;
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") bike.x -= bike.speed;
+  if (e.key === "ArrowRight") bike.x += bike.speed;
+});
+
+function drawRect(obj, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+}
+
+function detectCollision(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function resetEnemy() {
+  enemy.y = -60;
+  enemy.x = road.x + Math.floor(Math.random() * (road.width - enemy.width));
+}
+
+function update() {
+  if (gameOver) return;
+
+  enemy.y += enemy.speed;
+  if (enemy.y > canvas.height) {
+    score++;
+    resetEnemy();
+  }
+
+  if (detectCollision(bike, enemy)) {
+    gameOver = true;
+    console.log("Crash! Final Score:", score);
+    alert("Game Over! Your score: " + score);
+  }
+
+  console.clear();
+  console.log("??? Bike Position:", bike.x, bike.y, "| ?? Enemy:", enemy.x, enemy.y, "| Score:", score);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = road.color;
+  ctx.fillRect(road.x, 0, road.width, canvas.height);
+
+  drawRect(bike, "red");
+  drawRect(enemy, "yellow");
+
+  ctx.fillStyle = "white";
+  ctx.font = "16px Arial";
+  ctx.fillText("Score: " + score, 10, 20);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetEnemy();
+loop();
+</script>
+</body>
+</html>
+```
